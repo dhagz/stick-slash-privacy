@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your Stick Slash account</title>
+<style>
+body { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; font: 1.0625rem/1.6 system-ui, sans-serif; color: #2b2b33; background: #fdfdfa; overflow-wrap: break-word; }
+h1 { line-height: 1.2; }
+h2 { margin-top: 2rem; font-size: 1.25rem; }
+a { color: #2456c4; }
+button { font: inherit; padding: .7rem 1.2rem; border: 2px solid #2b2b33; border-radius: .6rem; background: #fff; color: inherit; cursor: pointer; }
+button.risky { background: #b3261e; border-color: #b3261e; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+#say { min-height: 1.6em; font-weight: 600; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>Delete your Stick Slash account</h1>
+<p>Stick Slash is a game made by dhagz. Here you can delete your account without the game. In the game it is under Settings, Account, Delete account.</p>
+<h2>What is deleted</h2>
+<p>At once, and for good: your name, e-mail address and picture address from Google, the copy of your heroes with everything they own, your marbles, and the list of your marble purchases.</p>
+<h2>What stays</h2>
+<p>The heroes on your phone, until you remove the game. Google keeps its own record of your orders in Google Play.</p>
+<div id="out"><p>First sign in with the Google account you play with, so that nobody else can delete it.</p><button id="in">Sign in with Google</button></div>
+<div id="sure" hidden><p>You are signed in as <b id="who"></b>.</p><button id="delete" class="risky">Delete my account for good</button></div>
+<p id="say" role="status"></p>
+<p>Doesn't it work? Write to <a href="mailto:support@dhagz.com?subject=Delete%20my%20Stick%20Slash%20account">support@dhagz.com</a> from the same e-mail address, and we delete it for you within 30 days.</p>
+<p><a href="../">Privacy policy</a></p>
+<script>
+// The address and the public key of the game's database. What they allow is decided there: everybody only reaches what is his.
+const url = 'https://rzbopsgjahghppbltcbm.supabase.co', key = 'sb_publishable_PFCEPCGefvhcTf9x6lqLSQ_1gvv5vgu';
+const $ = id => document.getElementById(id), here = location.origin + location.pathname, back = new URLSearchParams(location.hash.slice(1));
+// Out of the address, so that it is not in the history or in a copied link
+const token = back.get('access_token'), headers = { apikey: key, authorization: 'Bearer ' + token, 'content-type': 'application/json' };
+if (location.hash) history.replaceState(null, '', here);
+const failed = () => { $('say').textContent = 'That did not work. Nothing was deleted. Please try again, or write to us.'; };
+$('in').onclick = () => { location.href = url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(here); };
+if (token) fetch(url + '/auth/v1/user', { headers }).then(r => r.ok ? r.json() : Promise.reject()).then(u => { $('who').textContent = u.email; $('out').hidden = true; $('sure').hidden = false; }).catch(failed);
+else if (back.get('error') || new URLSearchParams(location.search).get('error')) failed();
+$('delete').onclick = async () => {
+  $('delete').disabled = true;
+  $('say').textContent = 'One moment...';
+  const r = await fetch(url + '/rest/v1/rpc/delete_account', { method: 'POST', headers, body: '{}' }).catch(() => null);
+  if (!r || !r.ok) { $('delete').disabled = false; return failed(); }
+  $('sure').hidden = true;
+  $('say').textContent = 'Your account is deleted.';
+};
+</script>
+</body>
+</html>
